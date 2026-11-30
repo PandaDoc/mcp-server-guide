@@ -19,7 +19,9 @@
     "quotes",
     "nda",
     "document workflow",
-    "sales"
+    "sales",
+    "documents",
+    "mcp"
   ],
   "skills": "./skills/",
   "mcpServers": "./.mcp.json"
