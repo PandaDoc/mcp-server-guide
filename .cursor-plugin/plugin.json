@@ -2,7 +2,7 @@
   "name": "pandadoc",
   "displayName": "PandaDoc",
   "version": "1.0.4",
-  "description": "Plugin that includes the PandaDoc MCP server and Skills for common workflows",
+  "description": "Create proposals, quotes, contracts and NDAs, send them for e-signature (eSign) and track who has signed, right from your AI assistant. Official PandaDoc MCP server plus ready-made skills for NDAs, quotes, approvals, follow-ups, renewals and contract registers.",
   "author": {
     "name": "PandaDoc"
   },
@@ -11,10 +11,17 @@
   "repository": "https://github.com/pandadoc/mcp-server-guide",
   "keywords": [
     "pandadoc",
+    "e-signature",
+    "esign",
+    "electronic signature",
+    "contracts",
+    "proposals",
+    "quotes",
+    "nda",
+    "document workflow",
+    "sales",
     "documents",
-    "mcp",
-    "ui",
-    "code-connect"
+    "mcp"
   ],
   "skills": "./skills/",
   "mcpServers": "./.mcp.json"
