@@ -8,9 +8,9 @@
     {
       "name": "pandadoc",
       "source": ".",
-      "description": "PandaDoc document-automation skills + the PandaDoc MCP connector — quotes, NDAs, approvals, invoices and contract insights, with one-click connect.",
+      "description": "Create, send and e-sign contracts, proposals and quotes. PandaDoc skills for NDAs, quotes, approvals, invoices and contract insights, plus the PandaDoc MCP connector.",
       "category": "productivity",
-      "keywords": ["pandadoc", "documents", "e-signature", "sales", "legal", "contracts"]
+      "keywords": ["pandadoc", "e-signature", "esign", "contracts", "proposals", "quotes", "legal", "sales"]
     }
   ]
 }
