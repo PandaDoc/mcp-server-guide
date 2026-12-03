@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.0.5 — 2026-12-03
+- Updated the Claude, Cursor and GitHub Copilot plugin listings to highlight e-signatures, contracts, proposals and quotes.
+
 ## v1.0.4 — 2026-11-20
 - Added: pandadoc-docs, pandadoc-transcript-proposal
 - Updated: pandadoc-contract-register, pandadoc-followup-list, pandadoc-nda-fast-send, pandadoc-onboarding-agreement, pandadoc-quote-builder, pandadoc-renewal-radar
