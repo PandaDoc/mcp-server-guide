@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.0.6 — 2026-12-08
+- Updated the Claude plugin listing to cover templates, digital signature, document generation, CPQ quotes and document workflow.
+
 ## v1.0.5 — 2026-12-03
 - Updated the Claude, Cursor and GitHub Copilot plugin listings to highlight e-signatures, contracts, proposals and quotes.
 
