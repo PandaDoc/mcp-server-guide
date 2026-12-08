@@ -1,7 +1,7 @@
 {
   "name": "pandadoc",
-  "description": "Create proposals, quotes, contracts and NDAs, send them for e-signature (eSign) and track who has signed, right from your AI assistant. Official PandaDoc MCP server plus ready-made skills for NDAs, quotes, approvals, follow-ups, renewals and contract registers.",
-  "version": "1.0.5",
+  "description": "Create proposals, quotes, contracts and NDAs from templates, send them for e-signature (eSign, digital signature) and track who has signed, right from your AI assistant. Official PandaDoc MCP server: document generator, CPQ quotes and document workflow, plus ready-made skills for follow-ups, renewals, signing reports and contract registers.",
+  "version": "1.0.6",
   "author": {
     "name": "PandaDoc"
   },

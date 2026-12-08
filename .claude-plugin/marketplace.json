@@ -8,7 +8,7 @@
     {
       "name": "pandadoc",
       "source": ".",
-      "description": "Create, send and e-sign contracts, proposals and quotes. PandaDoc skills for NDAs, quotes, approvals, invoices and contract insights, plus the PandaDoc MCP connector.",
+      "description": "Create, send and e-sign contracts, proposals and quotes from templates. PandaDoc skills for follow-ups, renewals, signing reports and contract registers, plus the PandaDoc MCP connector.",
       "category": "productivity",
       "keywords": ["pandadoc", "e-signature", "esign", "contracts", "proposals", "quotes", "legal", "sales"]
     }
