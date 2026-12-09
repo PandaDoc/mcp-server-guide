@@ -6,7 +6,7 @@ complexity: advanced
 prerequisites: [PandaDoc]
 description: Build a register of signed contracts with their key terms — counterparty, dates, value and negotiated provisions — from PandaDoc's extracted metadata, labelled with how confident each value is. Use when someone wants a contract register, key terms pulled out, or all agreements for a customer.
 tags: [pandadoc, contracts, metadata, legal, register]
-version: "0.1.1"
+version: "0.2.0"
 metadata:
   visibility: public
 ---
@@ -24,7 +24,8 @@ them**.
 ## Prerequisites
 
 The PandaDoc MCP Server must be connected. Required tools: `PandaDoc:documents_list`, `PandaDoc:documents_search`,
-`PandaDoc:documents_details_get`, `PandaDoc:documents_metadata_batch_get`. If they are missing, say so and point at
+`PandaDoc:documents_details_get`, `PandaDoc:documents_metadata_batch_get`, `PandaDoc:workspace_metadata_fields_list`.
+Optional: `PandaDoc:documents_download` for the signed PDF of a row. If they are missing, say so and point at
 <https://mcp.pandadoc.com>.
 
 There is no `documents_metadata_get`. Every metadata read goes through `PandaDoc:documents_metadata_batch_get`,
@@ -84,13 +85,24 @@ the extracted counterparty" is one you can.
 
 ### Step 1: Establish the candidate set
 
+**Agree the scope before you sweep.** PandaDoc has no flag for "key customers", "customer contracts" or a
+contract type, and a workspace's completed documents mix customer contracts with NDAs, offer letters, leases
+and samples. If the request names a group like that, ask first which customers, which period and which kinds
+of document it means. Do not pull the whole account and ask afterwards.
+
 - **Whole register:** `PandaDoc:documents_list` with `status: "Completed"`, then `status: "Paid"`, `count: 100`. No
   search term needed, so no false negatives.
+- **Period:** when the user names a window, add `completed_from` and `completed_to` (date-times, UTC when no offset is given).
+- **Paging:** if a status returns 100 rows, read the next `page` with the same `sort_by`, `sort_order` and filters, until a page comes back short. If you stop early, say the count is a floor, not a total.
 - **One customer:** `PandaDoc:documents_search` with the customer name as `query`, `status: ["Completed", "Paid"]`.
   Try the obvious variants — full legal name, short name, domain — and say which ones you tried.
 
 Do **not** use a `signature_date` window to establish "signed": that filter returns documents nobody signed.
 Confirm signature per recipient instead (below).
+
+Keep only the kinds of document in scope. Judge each one from its name and template, and from an extracted
+document-type field if `PandaDoc:workspace_metadata_fields_list` shows one. Put a document you cannot place under
+"unclassified" rather than dropping it, and say how many of each kind you left out.
 
 ### Step 2: Confirm each one is genuinely signed
 
@@ -104,7 +116,7 @@ exclude it or list it separately as manually completed.
 ### Step 3: Pull metadata
 
 Use `PandaDoc:documents_metadata_batch_get` for 1–40 documents at a time rather than a call each. Pass
-`field_keys` when you only need some of the fields.
+`field_keys` when you only need some of the fields. Before you pass a key, confirm it with `PandaDoc:workspace_metadata_fields_list` (`q` matches the key). Keys are case-sensitive. The fields listed above are examples, and a workspace can have custom fields that are not on that list.
 
 Handle the per-document `status`. Two of them are retryable: `extraction_pending`, once after
 `retry_after`, and `internal_error`, once for that document on its own. The rest are terminal —
@@ -124,15 +136,24 @@ so do not total across currencies; subtotal per currency instead.
 ### Step 5: Build the register
 
 One row per contract: counterparty, document name, agreement date, signature date, value with currency, and
-the term flags that are set. Omit flags that are false rather than listing nine "no" columns.
+the term flags that are set. The table has exactly one row per contract you found. Never pad it: no blank or
+placeholder rows, and no spreadsheet pre-sized to a round number of rows. Omit flags that are false rather than listing nine "no" columns, and do not
+mention the omitted ones anywhere else: "X is not set" is an extracted value too. Mark the
+extracted values **in the table itself**, not only in a note after it: add a status column (for example
+"Extraction: unconfirmed") or tag each extracted cell. A caveat that appears only below the table does not
+count.
 
 Then, in plain words:
 
 - how the candidate set was built, and the exact search terms if you used any
-- that extracted values are **AI-derived with `acceptance_status: pending`**, not human-reviewed. Mark every
-  extracted value in the row as unconfirmed (counterparty, signer, dates and terms alike), not only some of them
+- that extracted values are **AI-derived with `acceptance_status: pending`**, not human-reviewed. Every
+  extracted value in the row is unconfirmed (counterparty, signer, dates and terms alike), not only some of them
 - how many contracts had no extraction available
 - that the register is **best-effort, not exhaustive**, if a search was involved
+
+### Optional: the signed PDF of a row
+
+Only on request. `PandaDoc:documents_download` returns a short-lived PDF link, valid for a few minutes. A completed document gives the signed PDF. A document that is not completed gives an unsigned PDF that can still change, and you must say so. If the response is `processing`, poll per `retry_after_seconds`, up to 10 tries. Do not forward the link to others. (Carried from the tool schema, not re-verified live.)
 
 ---
 

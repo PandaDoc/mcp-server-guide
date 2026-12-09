@@ -6,7 +6,7 @@ complexity: advanced
 prerequisites: [PandaDoc]
 description: Build a signing pipeline report — status counts, average time to sign, value in flight, and documents that are stuck. Computed client-side with the sample size and method stated. Use when someone wants a weekly signing report or pipeline overview.
 tags: [pandadoc, reporting, metrics, pipeline, e-signature]
-version: "0.1.1"
+version: "0.2.0"
 metadata:
   visibility: public
 ---
@@ -46,15 +46,18 @@ than no average, because it reads as authoritative. If you computed time-to-sign
 - **Dead or stalled:** `Declined`, `Expired`, `Rejected`
 - **Not started:** `Draft`
 
-One call per status — the parameter takes a single string. If a status returns 100 results, more may exist;
-say the count is a floor rather than a total.
+One call per status — the parameter takes a single string. If a status returns 100 results, read the next `page`
+(`page: 2`, then 3, and so on) with the same `sort_by` and `sort_order`, until a page comes back short. If you stop
+early, say the count is a floor rather than a total.
 
 ### Step 2: Average time to sign
 
 Only `Completed` and `Paid` documents have a duration. For each, you need:
 
-- `date_sent` — **only in `PandaDoc:documents_details_get`**, one call per document
-- `recipients[].signature_date` — also only in details, one entry per recipient
+- `date_sent`, from its `PandaDoc:documents_list` row (no details call needed for it)
+- `recipients[].signature_date`, only in `PandaDoc:documents_details_get`, one call per document
+
+If the user names a period, pass `completed_from` and `completed_to` on the `Completed` and `Paid` calls.
 
 The interval is `date_sent → the latest non-null recipients[].signature_date`. Not `date_completed`:
 that is when the document closed, which is not when it was signed. Cap the number of detail calls
@@ -97,7 +100,7 @@ Sum `pricing.total` across the in-flight statuses.
 
 ### Step 4: Stuck documents
 
-Age in-flight documents from `date_sent`. Flag anything out more than 14 days with no completion, and
+Age in-flight documents from `date_sent` on their list rows, with no details call. Flag anything out more than 14 days with no completion, and
 anything partially signed — some `recipients[].has_completed: true`, others false — for more than 7 days.
 
 Respect `signing_order`: a later signer in a sequential flow is not late.
@@ -143,10 +146,11 @@ in the same account. Report per currency.
 
 ### A status count seems capped
 
-`PandaDoc:documents_list` maxes at `count: 100`. If a status returned exactly 100, treat it as a floor and page or
-say so.
+`PandaDoc:documents_list` maxes at `count: 100`. If a status returned exactly 100, read the next `page` with the same
+`sort_by` and `sort_order`, or say the count is a floor.
 
-### I cannot get `date_sent` without a call per document
+### Time to sign needs a details call per document
 
-Correct — it and `recipients[].signature_date` exist only in `PandaDoc:documents_details_get`. Cap the number of documents you expand and disclose the
-cap rather than silently truncating the sample.
+`date_sent` is on the list rows. `recipients[].signature_date` exists only in `PandaDoc:documents_details_get`, so the
+signed sample costs one call per Completed document. Cap the number you expand and disclose the cap rather than
+silently truncating the sample.

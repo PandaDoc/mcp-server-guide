@@ -6,7 +6,7 @@ complexity: intermediate
 prerequisites: []
 description: Answer PandaDoc product and developer questions from the current Help Center and developer documentation. Use when someone asks how a PandaDoc feature works, how to configure it, or how the API, SDK, webhooks, integrations, or MCP server behave.
 tags: [pandadoc, documentation, help-center, api, webhooks]
-version: "0.1.0"
+version: "0.2.0"
 metadata:
   visibility: public
 ---
@@ -21,9 +21,7 @@ Do not call PandaDoc MCP tools. This skill does not create, send, or change anyt
 
 Check this before fetching documentation. When the user asks you to create, send, or change something in a PandaDoc account, name the matching skill and stop. A request to do the thing ("Send our NDA to <legal@acme.com>") is an account action. A question about how the thing works ("How does NDA sending work?") is a documentation question: answer it from the docs.
 
-- Send an NDA or confidentiality agreement: `pandadoc-nda-fast-send`
-- Send a document through internal approval: `pandadoc-approval-send`
-- Build or send a quote or proposal: `pandadoc-quote-builder`
+- Remind signers on a sent or viewed document: `pandadoc-followup-list`, which can send reminders
 
 For any other action, name the catalog skill whose description matches it. When one message mixes a documentation question with an action, name the skill and stop; do not answer the documentation part.
 
@@ -56,7 +54,7 @@ Article pages need no separate permission. Article links in those indexes are Ma
 
 1. Classify the question. Product and account questions use the Help Center index. API, SDK, webhook, integration, MCP, and changelog questions use the developer index. A question that spans both uses both indexes.
 2. If the chosen index is not already in the conversation, ask permission and fetch it as described under Sources.
-3. Choose the smallest set of pages that can answer the question. Read at most three article pages. Index pages do not count toward the three, a page that failed to load does not count, and a new-experience and classic-experience pair counts as two. When one page is clearly the best match, read it. A new-experience article and a classic-experience article on the same topic are not alternatives: read both and follow the new-versus-classic rule below. When two or more pages for different readings of the question are equally plausible, name them with their URLs and ask which one applies before reading further. Do not choose between them yourself, and do not read either one before the user answers. If the answer still depends on a page beyond those three, name that page and ask before reading it.
+3. Choose the smallest set of pages that can answer the question. Read at most three article pages. Index pages do not count toward the three, a page that failed to load does not count, and a new-experience and classic-experience pair counts as two. When one page is clearly the best match, read it. A new-experience article and a classic-experience article on the same topic are not alternatives: read both and follow the new-versus-classic rule below. When two or more pages for different readings of the question are equally plausible, name them with their URLs and ask which one applies before reading further. Do not choose between them yourself, and do not read either one before the user answers. List them side by side, not one as the answer and the other as an aside, and end the response with the question, for example "Which one do you mean?" If the answer still depends on a page beyond those three, name that page and ask before reading it.
 4. Read the selected pages. If a page does not support the answer, return to the index and choose another page. Do not fill a gap from memory.
 5. Answer from the pages that were read.
 
@@ -82,4 +80,5 @@ If two loaded pages disagree, report both versions and identify the page each ca
 
 - "How do I turn on automatic reminders?" Ask permission to load the Help Center index, fetch it yourself, read both "Auto reminders" and "Auto reminders (classic experience)", lead with the new experience, state the classic difference, and cite both.
 - "How do I verify a PandaDoc webhook signature?" Ask permission to load the developer index, fetch it yourself, read the matching page, and cite it.
-- "Send our NDA to <legal@acme.com>." Name `pandadoc-nda-fast-send` and do not send it.
+- "Remind the signers on the Acme proposal." Name `pandadoc-followup-list` and do not send a reminder.
+- "Send our NDA to <legal@acme.com>." No skill matches: describe the documented way to send a document from a template, cite the page, and say nothing was sent.

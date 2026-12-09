@@ -4,9 +4,9 @@ category: sales
 roles: [sales, cs, owner]
 complexity: intermediate
 prerequisites: [PandaDoc]
-description: Track per-recipient signing progress across documents that are out — who has signed, who has not, in what order, and which documents have stalled. Use when someone asks who is holding up a deal or what the state of play is across sent documents.
+description: Track per-recipient signing progress across documents that are out — who has signed, who has not, in what order, and which documents have stalled — and, on request, remind or fix signers. Use when someone asks who is holding up a deal or what the state of play is across sent documents.
 tags: [pandadoc, engagement, tracking, e-signature, sales]
-version: "0.1.1"
+version: "0.2.0"
 metadata:
   visibility: public
 ---
@@ -15,37 +15,42 @@ metadata:
 
 Who has signed, who has not, and what has gone quiet — across everything currently out.
 
-**Read the limitation below before using this.** In its current form this skill reports *signing* progress
-only. It cannot tell you who opened a document.
+**Read the audit trail section below before using this.** Who opened a document comes only from the audit
+trail, and some accounts cannot read it. Without it this skill reports *signing* progress only.
 
 ---
 
 ## Prerequisites
 
 The PandaDoc MCP Server must be connected. Required tools: `PandaDoc:documents_list`, `PandaDoc:documents_details_get`.
-Optional and currently unavailable: `PandaDoc:documents_audit_trail_get`. If the required tools are missing, say so
-and point at <https://mcp.pandadoc.com>.
+Optional: `PandaDoc:documents_audit_trail_get`, for view events. If the required tools are missing, say so and point
+at <https://mcp.pandadoc.com>.
+
+Needed only for the optional fixes in Step 6: `PandaDoc:documents_reminder_send`, `PandaDoc:recipients_edit`,
+`PandaDoc:recipients_reassign`, `PandaDoc:contacts_list`, `PandaDoc:contacts_create`.
 
 ---
 
-## Known limitation — no view events
+## View events come from the audit trail
 
-The intended version of this skill reports opens as well as signatures. That needs
-`PandaDoc:documents_audit_trail_get`, which currently returns:
+`PandaDoc:documents_audit_trail_get` returns who did what to one document and when: one page of `results`
+(20 by default, up to 100 with `limit`) and the total `count`. Each entry has a numeric `action` (6 is sent,
+8 is viewed, 9 is completed), the acting `user` with their `email`, and `date_created`.
+
+Most accounts can read it. Some cannot, because of a workspace permission or their plan, and then the call
+fails for every document with:
 
 ```txt
-403  "Access to this resource was forbidden in PandaDoc."   code: forbidden
+Access to this resource was forbidden in PandaDoc. (HTTP 403)
 ```
 
-on a real completed document, with a connection that reads every other document tool. It is unresolved
-whether that is a plan entitlement, an OAuth scope or a workspace permission. Tracked against PD-111238.
+A plan limit can come back as its own message instead, sometimes with an upgrade link. Pass that message and
+link on to the user as given. Either way the block is on the account, not on one document (PD-111238).
 
-So: **attempt the audit trail once, and degrade cleanly when it fails.** Report signing progress from
-`PandaDoc:documents_details_get`, and state explicitly that open and view events are unavailable on this account.
-Never present "has not signed" as "has not opened" — they are different facts and the second one is a
-stronger signal a salesperson will act on.
-
-If the call ever starts succeeding, add the events to the timeline and drop the caveat.
+So: **try the audit trail, and degrade cleanly if the account cannot read it.** Report signing progress from
+`PandaDoc:documents_details_get`, and in that case state explicitly that open and view events are unavailable on
+this account. Never present "has not signed" as "has not opened" — they are different facts and the second one
+is a stronger signal a salesperson will act on.
 
 ---
 
@@ -76,17 +81,22 @@ If the user named one document or one counterparty, narrow to that instead of sw
 
 Also check `fields[]`: a `signature` field with `is_filled: false` confirms an outstanding signature.
 
-### Step 3: Try the audit trail, once per document
+### Step 3: Read the audit trail per document
 
-Call `PandaDoc:documents_audit_trail_get`. If it returns 403, stop trying for the rest of the run — it is an account
-level gate, not per document. Record once that view events are unavailable.
+Call `PandaDoc:documents_audit_trail_get` with `limit: 100`. If `count` is higher than the entries you have, call
+again with `offset` advanced by the number of entries returned, until you have `count` entries or a page comes back
+empty.
 
-If it succeeds, merge its events into the per-document timeline in chronological order and note the
-timezone you are reporting in.
+Keep the entries with `action` 8 (viewed) and match each one to a recipient by `user.email`. For each signer,
+keep their latest view. A view whose email matches no recipient is not a signer's, so leave it off the signer
+lines. Put the events on the per-document timeline in chronological order and note the timezone you report in.
+
+If the call fails with a 403 or a plan-limit message, do not call it for any other document in this run: the
+block is account-wide. Record once that view events are unavailable.
 
 ### Step 4: Work out what has stalled
 
-Age each document from `date_sent` in `PandaDoc:documents_details_get` — you already have the detail call. Do not use
+Age each document from `date_sent` on its `PandaDoc:documents_list` row. No details call is needed for age. Do not use
 `date_created`; a document that sat in draft would look stale when it is not.
 
 Flag as stalled when:
@@ -99,7 +109,8 @@ With `signing_order` set, only flag the person whose turn it actually is.
 
 ### Step 5: Report
 
-Per document: name, status, age since sent, and a line per signer — signed with a date, or outstanding.
+Per document: name, status, age since sent, and a line per signer — signed with a date, or outstanding. When
+the audit trail was readable, add when each outstanding signer last viewed it, or that no view is on record.
 Group or sort so stalls are at the top.
 
 Then state plainly:
@@ -107,6 +118,22 @@ Then state plainly:
 - which statuses you covered
 - that age is measured from send
 - **that open and view events are unavailable on this account**, if the audit trail returned 403
+
+### Step 6: Offer fixes, only on request
+
+Offer these after the report. Change nothing until the user says yes to one specific fix. Read the document back
+with `PandaDoc:documents_details_get` afterwards.
+
+- **Remind a stalled signer.** Confirm the signer first, then `PandaDoc:documents_reminder_send` with their
+  `recipient_id`. Only `Sent` and `Viewed` documents can be reminded. Report it as sent only if the result's status
+  for that method is `sent`. Otherwise give the reason from `detail`. Say nothing about a method you did not
+  request, which always reports that it was not selected.
+- **Fix a wrong signer email.** `PandaDoc:recipients_edit` with the `recipient_id` and the corrected `email`. A signer's
+  email cannot change after they have signed. For a different person, use the replacement below.
+- **Replace a signer.** `PandaDoc:recipients_reassign` with the `recipient_id` being replaced and `new_contact_id`
+  (kind `contact`). Find the contact with `PandaDoc:contacts_list` by exact email, or `PandaDoc:contacts_create`
+  after the user confirms the address. A signer who has already signed cannot be replaced, and the fields move to
+  the new signer.
 
 ---
 
@@ -126,8 +153,9 @@ Then state plainly:
 
 ### `403 forbidden` on the audit trail
 
-Expected on this account. Degrade to signing progress and say view events are unavailable. Do not retry per
-document — the gate is account level.
+This account cannot read audit trails, because of a workspace permission or its plan. Degrade to signing progress
+and say view events are unavailable, passing on any plan message or upgrade link. Do not retry per document — the
+block is account level.
 
 ### Someone shows as not signed but says they signed
 

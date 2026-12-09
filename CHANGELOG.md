@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.6 — 2026-12-09
+- Updated: pandadoc-contract-register, pandadoc-docs, pandadoc-engagement-tracker, pandadoc-followup-list, pandadoc-renewal-radar, pandadoc-signing-velocity
+- Removed: pandadoc-approval-send, pandadoc-invoice-handoff, pandadoc-nda-fast-send, pandadoc-onboarding-agreement, pandadoc-quote-builder, pandadoc-transcript-proposal
+
 ## v1.0.5 — 2026-12-03
 - Updated the Claude, Cursor and GitHub Copilot plugin listings to highlight e-signatures, contracts, proposals and quotes.
 
