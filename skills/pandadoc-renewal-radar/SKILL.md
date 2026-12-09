@@ -6,7 +6,7 @@ complexity: advanced
 prerequisites: [PandaDoc]
 description: Digest of signed contracts approaching renewal or expiry, with counterparty, value and days remaining. Reads the extracted renewal fields (renewal action deadline, term lengths, renewal type, opt-out period) rather than guessing a term from the document body, and distinguishes a contract's own end date from the signing-link expiry, which are not the same thing. Use when someone asks what is coming up for renewal.
 tags: [pandadoc, renewals, contracts, legal, reporting]
-version: "0.1.2"
+version: "0.2.0"
 metadata:
   visibility: public
 ---
@@ -23,9 +23,9 @@ interchangeable and are not. Getting it wrong produces a list that is confidentl
 ## Prerequisites
 
 The PandaDoc MCP Server must be connected. Required tools: `PandaDoc:documents_list`,
-`PandaDoc:documents_details_get`, `PandaDoc:documents_metadata_batch_get`. Useful: `PandaDoc:documents_search` to narrow by a
+`PandaDoc:documents_details_get`, `PandaDoc:documents_metadata_batch_get`, `PandaDoc:workspace_metadata_fields_list`. Useful: `PandaDoc:documents_search` to narrow by a
 date column, and `PandaDoc:documents_content_get` or `PandaDoc:documents_summary_get` as a last resort when a contract
-has no extracted term fields. If they are missing, say so and point at <https://mcp.pandadoc.com>.
+has no extracted term fields, and `PandaDoc:documents_download` and `PandaDoc:documents_duplicate` for the optional actions at the end. If they are missing, say so and point at <https://mcp.pandadoc.com>.
 
 There is no `documents_metadata_get`. Every metadata read goes through `PandaDoc:documents_metadata_batch_get`,
 which takes 1-40 IDs, so one document is a one-element `document_ids`.
@@ -61,6 +61,8 @@ The term is extracted into named metadata fields on a completed contract. **Read
 you read any document text.** Reading the term out of the body when a field already holds it is how
 this skill produces "I cannot derive a renewal date" on a contract that states one.
 
+Before you read them, confirm each key exists in this workspace with `PandaDoc:workspace_metadata_fields_list` (`q` matches the key). Unknown keys are ignored without an error, so a missing key looks like an empty field. If a key is absent, say so in the report. Do not report every contract's term as unknown because one key is missing.
+
 `PandaDoc:documents_metadata_batch_get` with `field_keys` (case-sensitive, unknown keys ignored):
 
 | Key | `field_type` | Shape of the value | What it gives you |
@@ -95,7 +97,7 @@ comes back with no renewal keys at all — that is a real unknown, not a failed 
 Only `Completed` and `Paid` documents can be up for renewal. A `Draft` or `Sent` document is not a contract
 yet.
 
-`PandaDoc:documents_list` with `status: "Completed"`, then `status: "Paid"`, `count: 100`.
+`PandaDoc:documents_list` with `status: "Completed"`, then `status: "Paid"`, `count: 100`. If a status returns 100 rows, read the next `page` with the same `sort_by`, `sort_order` and filters until a page comes back short. If you stop early, say the count is a floor. When the user names a signing window, add `completed_from` and `completed_to`. A renewal window (for example, the next 90 days) is not a completion window, so do not pass it as one.
 
 Do **not** use `PandaDoc:documents_search` with a `signature_date` window to establish "signed": that filter returns
 documents nobody signed. It matches force-completed documents whose `recipients[].signature_date` is `null`.
@@ -175,6 +177,13 @@ Then state:
 - that a derived renewal date is **derived**, not stored, and the arithmetic used
 - that every extracted value carries `acceptance_status: pending`
 - how many contracts have no renewal fields and no clause, so a short list is not read as a quiet pipeline
+
+### Optional actions, only on request
+
+Offer these per contract. Do nothing until the user says yes.
+
+- **Signed copy:** `PandaDoc:documents_download` returns a short-lived PDF link, valid for a few minutes. A completed contract gives the signed PDF. If the response is `processing`, poll per `retry_after_seconds`, up to 10 tries. Do not forward the link to others. (Carried from the tool schema, not re-verified live.)
+- **Renewal draft:** `PandaDoc:documents_duplicate` copies the contract into a new Draft owned by you, with signing reset. It sends nothing. Each call makes another copy, so on an unknown outcome check for a copy you already made before you retry. Read the new draft back with `PandaDoc:documents_details_get`.
 
 ---
 
