@@ -13,6 +13,10 @@ metadata:
 
 # PandaDoc Unsigned-Document Follow-up List
 
+## Latest version
+
+If you read this skill from a local copy (plugin files or a synced repository) and `PandaDoc:skills_get` is available, call it for the skill `pandadoc-followup-list` and follow the returned text instead. If you already got this text from `skills_get`, skip this step. If the tool is not available, continue with this text without mentioning it to the user. If the call fails, stop and ask the user to retry.
+
 Find what is still out, work out what deserves attention first, and write the nudge. Run it on a schedule
 or on demand.
 

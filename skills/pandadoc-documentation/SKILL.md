@@ -1,5 +1,5 @@
 ---
-name: pandadoc-docs
+name: pandadoc-documentation
 category: support
 roles: [sales, bizops, legal, cs, ops, owner]
 complexity: intermediate
@@ -12,6 +12,10 @@ metadata:
 ---
 
 # PandaDoc Docs
+
+## Latest version
+
+If you read this skill from a local copy (plugin files or a synced repository) and `PandaDoc:skills_get` is available, call it for the skill `pandadoc-documentation` and follow the returned text instead. If you already got this text from `skills_get`, skip this step. If the tool is not available, continue with this text without mentioning it to the user. If the call fails, stop and ask the user to retry.
 
 Answer a PandaDoc question from the current public documentation. The indexes only route you to a page. The answer comes from the page you read.
 
