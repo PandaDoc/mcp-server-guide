@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Example Co proposal</title>
+<style>
+  @page { size: A4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #101828; }
+  .page { width: 794px; padding: 56px; background-color: #ffffff; }
+  .page.dark { background-color: #0b1f3a; color: #f5f7fa; }
+  header, footer { background-color: #e2e8f0; color: #101828; font-size: 11px; padding: 8px 12px; }
+  header { margin: 0 0 24px; }
+  footer { margin: 24px 0 0; }
+  .eyebrow { margin: 0 0 12px; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #2563eb; }
+  .dark .eyebrow { color: #93c5fd; }
+  h1 { margin: 0; font-size: 72px; line-height: 0.98; font-weight: 800; }
+  h2 { margin: 0 0 16px; font-size: 36px; line-height: 1.1; font-weight: 700; }
+  p { margin: 0 0 12px; font-size: 14px; line-height: 1.5; }
+  .row { display: flex; gap: 24px; }
+  .tile { flex: 1; background-color: #f8fafc; border: 1px solid #d0d5dd; padding: 20px; }
+  .tile.big { flex: 2; background-color: #0b1f3a; color: #ffffff; }
+  .stat { margin: 0 0 8px; font-size: 56px; font-weight: 800; line-height: 1; color: #2563eb; }
+  .tile.big .stat { color: #93c5fd; }
+  .caption { margin: 0; font-size: 12px; color: #667085; }
+  .tile.big .caption { color: #cbd5e1; }
+  .band { background-color: #0b1f3a; color: #f5f7fa; padding: 24px; margin: 24px 0; }
+  .quote { font-family: Georgia, serif; font-size: 22px; line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<!-- Page 1: a facsimile cover. Its exact look is kept. -->
+<section class="page dark" data-ir="facsimile" style="width:794px;height:1123px;overflow:hidden;position:relative;padding:0;">
+  <p style="position:absolute;left:56px;top:56px;margin:0;font-size:14px;font-weight:800;">EXAMPLE CO</p>
+  <div style="position:absolute;left:56px;top:380px;width:680px;">
+    <p class="eyebrow">Proposal for [Client name]</p>
+    <h1>Faster onboarding,<br>one shared plan</h1>
+  </div>
+  <div style="position:absolute;left:0;top:700px;width:794px;height:120px;background-image:linear-gradient(135deg,#0b1f3a,#2563eb);"></div>
+  <p style="position:absolute;left:56px;top:1000px;margin:0;font-size:11px;color:#93c5fd;">Example Co · Confidential</p>
+</section>
+
+<!-- Page 2: the results and captions reflow when edited. -->
+<section class="page">
+  <header>Example Co · Proposal</header>
+  <p class="eyebrow">02 / Results</p>
+  <h2>Results from the pilot</h2>
+  <div class="row">
+    <div class="tile big">
+      <p class="stat">[Figure 1]</p>
+      <p class="caption">[Caption that describes the figure and its source]</p>
+    </div>
+    <div class="tile">
+      <p class="stat">[Figure 2]</p>
+      <p class="caption">[Caption]</p>
+    </div>
+  </div>
+  <div class="row" style="margin-top:24px;">
+    <div class="tile">
+      <p class="stat">[Figure 3]</p>
+      <p class="caption">[Caption]</p>
+    </div>
+    <div class="tile">
+      <p class="stat">[Figure 4]</p>
+      <p class="caption">[Caption]</p>
+    </div>
+  </div>
+  <div style="display:flex;gap:24px;align-items:center;margin-top:32px;">
+    <svg width="120" height="120" viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="50" fill="none" stroke="#e2e8f0" stroke-width="12"/>
+      <circle cx="60" cy="60" r="50" fill="none" stroke="#2563eb" stroke-width="12" stroke-dasharray="235 314" transform="rotate(-90 60 60)"/>
+    </svg>
+    <div>
+      <p class="stat" style="font-size:40px;">[Figure 5]</p>
+      <p class="caption">[Caption]</p>
+    </div>
+  </div>
+  <footer>Example Co · Confidential</footer>
+</section>
+
+<!-- Page 3: a dark flow page with a quote and a band. -->
+<section class="page dark">
+  <header>Example Co · Proposal</header>
+  <p class="eyebrow">03 / Next step</p>
+  <p class="quote">"[Quote from a customer that the user named]"</p>
+  <p>[Name], [Role], [Company]</p>
+  <div class="band" style="background-color:#12305a;">
+    <p class="eyebrow">Agreement</p>
+    <h2>Sign to start the pilot</h2>
+    <p>The pilot runs for [Term]. The next page lists what it includes.</p>
+  </div>
+  <footer>Example Co · Confidential</footer>
+</section>
+
+<!-- Page 4: a flow page. Pricing, terms, and signatures change length per deal, so the page grows with them. -->
+<section class="page">
+  <header>Example Co · Proposal</header>
+  <p class="eyebrow">04 / Pricing and terms</p>
+  <h2>Pricing and terms</h2>
+  <table style="width:100%;border-collapse:collapse;font-size:14px;margin:0 0 24px;">
+    <tr style="background-color:#0b1f3a;color:#ffffff;">
+      <th style="padding:8px 12px;text-align:left;">Item</th>
+      <th style="padding:8px 12px;text-align:left;">Price</th>
+    </tr>
+    <tr>
+      <td style="padding:8px 12px;border-bottom:1px solid #d0d5dd;">[Line item]</td>
+      <td style="padding:8px 12px;border-bottom:1px solid #d0d5dd;">[Price]</td>
+    </tr>
+    <tr>
+      <td style="padding:8px 12px;font-weight:700;">Total</td>
+      <td style="padding:8px 12px;font-weight:700;">[Total]</td>
+    </tr>
+  </table>
+  <p>[Terms of the pilot, such as payment and renewal]</p>
+  <p class="caption" style="margin-top:24px;">Client signature</p>
+  <div data-ir-field="signature" data-ir-name="client-signature" style="border-bottom:1px solid #101828;padding:4px 0;margin-bottom:16px;">Sign here</div>
+  <p class="caption">Date</p>
+  <div data-ir-field="date" data-ir-name="client-date" style="border-bottom:1px solid #101828;padding:4px 0;">Date</div>
+  <footer>Example Co · Confidential</footer>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Services agreement template</title>
+<style>
+  @page { size: A4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #101828; }
+  .page { width: 794px; padding: 56px; background-color: #ffffff; }
+  header, footer { background-color: #e2e8f0; color: #101828; font-size: 11px; padding: 8px 12px; }
+  header { margin: 0 0 24px; }
+  footer { margin: 24px 0 0; }
+  .eyebrow { margin: 0 0 12px; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #2563eb; }
+  h2 { margin: 0 0 16px; font-size: 32px; line-height: 1.1; font-weight: 700; }
+  p { margin: 0 0 12px; font-size: 14px; line-height: 1.5; }
+  .terms { background-color: #f8fafc; border: 1px solid #d0d5dd; padding: 16px; }
+  .label { margin: 16px 0 4px; font-size: 12px; color: #667085; }
+  .line { border-bottom: 1px solid #101828; padding: 4px 0; }
+</style>
+</head>
+<body>
+
+<section class="page">
+  <header>[Sender.Company] · Services agreement</header>
+  <p class="eyebrow">01 / Parties</p>
+  <h2>Services agreement</h2>
+  <p>The client is <span data-ir-field="text" data-ir-name="client-company">Client company</span>.</p>
+  <p>The agreement starts on <span data-ir-field="date" data-ir-name="start-date">Start date</span>.</p>
+  <div class="terms">
+    <p class="eyebrow">02 / Scope</p>
+    <p>The provider delivers the services in the statement of work for the term.</p>
+    <p>Term: <span data-ir-field="text" data-ir-name="term-length">12 months</span></p>
+  </div>
+  <p class="eyebrow" style="margin-top:24px;">03 / Options</p>
+  <p><span data-ir-field="checkbox" data-ir-name="include-support"></span> Include premium support</p>
+  <p><span data-ir-field="checkbox" data-ir-name="include-training"></span> Include onboarding training</p>
+  <footer>[Sender.Company] · Services agreement</footer>
+</section>
+
+<section class="page">
+  <header>[Sender.Company] · Services agreement</header>
+  <p class="eyebrow">04 / Signatures</p>
+  <h2>Signatures</h2>
+  <p>This agreement starts on <span data-ir-field="date" data-ir-name="start-date">Start date</span>.</p>
+  <p class="label">Provider signature</p>
+  <div class="line" data-ir-field="signature" data-ir-name="provider-signature">Provider signature</div>
+  <p class="label">Provider name</p>
+  <div class="line" data-ir-field="text" data-ir-name="provider-name">Provider name</div>
+  <p class="label">Client signature</p>
+  <div class="line" data-ir-field="signature" data-ir-name="client-signature">Client signature</div>
+  <p class="label">Client name</p>
+  <div class="line" data-ir-field="text" data-ir-name="client-name">Client name</div>
+  <footer>[Sender.Company] · Services agreement</footer>
+</section>
+
+</body>
+</html>
