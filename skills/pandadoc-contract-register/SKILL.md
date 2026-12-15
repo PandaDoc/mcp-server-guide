@@ -13,6 +13,10 @@ metadata:
 
 # PandaDoc Signed-Contract Register & Key-Terms Extractor
 
+## Latest version
+
+If you read this skill from a local copy (plugin files or a synced repository) and `PandaDoc:skills_get` is available, call it for the skill `pandadoc-contract-register` and follow the returned text instead. If you already got this text from `skills_get`, skip this step. If the tool is not available, continue with this text without mentioning it to the user. If the call fails, stop and ask the user to retry.
+
 A table of what has been signed, with whom, when, for how much, and on what terms — assembled from
 PandaDoc's own AI extraction.
 

@@ -13,6 +13,10 @@ metadata:
 
 # PandaDoc Contract Renewal Radar
 
+## Latest version
+
+If you read this skill from a local copy (plugin files or a synced repository) and `PandaDoc:skills_get` is available, call it for the skill `pandadoc-renewal-radar` and follow the returned text instead. If you already got this text from `skills_get`, skip this step. If the tool is not available, continue with this text without mentioning it to the user. If the call fails, stop and ask the user to retry.
+
 Which signed contracts are coming up for renewal, what they are worth, and how long is left.
 
 **The trap in this skill is which date you use.** PandaDoc has three date concepts that look

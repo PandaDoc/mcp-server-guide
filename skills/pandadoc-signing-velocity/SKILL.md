@@ -13,6 +13,10 @@ metadata:
 
 # PandaDoc Signing Velocity & Pipeline Report
 
+## Latest version
+
+If you read this skill from a local copy (plugin files or a synced repository) and `PandaDoc:skills_get` is available, call it for the skill `pandadoc-signing-velocity` and follow the returned text instead. If you already got this text from `skills_get`, skip this step. If the tool is not available, continue with this text without mentioning it to the user. If the call fails, stop and ask the user to retry.
+
 Status counts, time to sign, value in flight, and what is stuck — as one report.
 
 Every number here is computed by you over a bounded set. **There is no aggregation endpoint**, so the

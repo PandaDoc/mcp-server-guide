@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.7 — 2026-12-15
+- Added: pandadoc-html-design
+- Updated: pandadoc-contract-register, pandadoc-docs, pandadoc-engagement-tracker, pandadoc-followup-list, pandadoc-renewal-radar, pandadoc-signing-velocity
+
 ## v1.0.6 — 2026-12-09
 - Updated: pandadoc-contract-register, pandadoc-docs, pandadoc-engagement-tracker, pandadoc-followup-list, pandadoc-renewal-radar, pandadoc-signing-velocity
 - Removed: pandadoc-approval-send, pandadoc-invoice-handoff, pandadoc-nda-fast-send, pandadoc-onboarding-agreement, pandadoc-quote-builder, pandadoc-transcript-proposal

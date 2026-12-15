@@ -13,6 +13,10 @@ metadata:
 
 # PandaDoc Deal-Room Engagement Tracker
 
+## Latest version
+
+If you read this skill from a local copy (plugin files or a synced repository) and `PandaDoc:skills_get` is available, call it for the skill `pandadoc-engagement-tracker` and follow the returned text instead. If you already got this text from `skills_get`, skip this step. If the tool is not available, continue with this text without mentioning it to the user. If the call fails, stop and ask the user to retry.
+
 Who has signed, who has not, and what has gone quiet — across everything currently out.
 
 **Read the audit trail section below before using this.** Who opened a document comes only from the audit
