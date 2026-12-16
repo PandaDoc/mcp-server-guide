@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.0.8 — 2026-12-16
+- Updated: pandadoc-contract-register, pandadoc-documentation, pandadoc-engagement-tracker, pandadoc-followup-list, pandadoc-html-design, pandadoc-renewal-radar, pandadoc-signing-velocity
+
 ## v1.0.7 — 2026-12-15
 - Added: pandadoc-html-design
 - Updated: pandadoc-contract-register, pandadoc-docs, pandadoc-engagement-tracker, pandadoc-followup-list, pandadoc-renewal-radar, pandadoc-signing-velocity
