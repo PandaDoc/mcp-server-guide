@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.0.9 — 2026-12-17
+- Added: pandadoc-run-this-first-getting-started
+
 ## v1.0.8 — 2026-12-16
 - Updated: pandadoc-contract-register, pandadoc-documentation, pandadoc-engagement-tracker, pandadoc-followup-list, pandadoc-html-design, pandadoc-renewal-radar, pandadoc-signing-velocity
 
