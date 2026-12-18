@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.0.10 — 2026-12-18
+- Updated: pandadoc-html-design, pandadoc-run-this-first-getting-started
+
 ## v1.0.9 — 2026-12-17
 - Added: pandadoc-run-this-first-getting-started
 
