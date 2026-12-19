@@ -4,6 +4,8 @@
 
 # PandaDoc for your AI assistant
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-pandadoc-mcp-server-guide-e6bb98dc/badge.svg)](https://www.tensorblock.co/mcp/servers/github-pandadoc-mcp-server-guide-e6bb98dc)
+
 **AI drafts it. PandaDoc makes it real.**
 
 Check document status, see who's signed, and understand your agreements.<br>
