@@ -4,9 +4,9 @@ category: design
 roles: [sales, bizops, legal, owner, marketing]
 complexity: intermediate
 prerequisites: [PandaDoc]
-description: Design a PandaDoc document or template as HTML and check that it converts into editable content. Fix every error and warning that the check returns, then create the document or template from the clean check. Use when someone asks for a proposal, agreement, or template designed in their brand, or for an HTML design that failed the check.
+description: Design a PandaDoc document or template as HTML and check that it converts into editable content. Fix every error and warning that the check returns, then create the document or template from the clean check. Use only when the source is HTML, the user wants editable document content, or an HTML design fails the check. Not for blank documents or branding alone.
 tags: [pandadoc, html, document-design, template, layout]
-version: "0.1.0"
+version: "0.2.1"
 metadata:
   visibility: public
 ---
@@ -20,6 +20,14 @@ Check whether the PandaDoc MCP server has a newer copy of this skill: call its `
 Write one complete HTML file. PandaDoc converts headings, paragraphs, lists, tables, columns, and fields into editable content. Some visual changes produce no warning, such as left-aligned text in a table cell.
 
 This file holds every rule that you need. Each HTML fragment shows one pattern. Optional full examples are in [examples/document-proposal.html](examples/document-proposal.html) and [examples/template-agreement.html](examples/template-agreement.html).
+
+## Eligible sources
+
+Use HTML design for HTML sources, explicit requests for editable document content, and HTML designs that failed the check.
+
+For a PDF or DOCX import, use `PandaDoc:documents_create` with `source: "file"`. Use HTML design only when the file cannot be uploaded and the user explicitly requests editable document content. In an explicit request, the user asks to keep editing after creation or supplies the edits in the same request. Otherwise, wait for the user's choice before changing the format.
+
+Do not use HTML design for blank documents or branding alone. Create a blank document with `PandaDoc:documents_create`.
 
 ## Prerequisites
 
@@ -39,11 +47,11 @@ If a required tool is missing, tell the user that HTML design is not available f
 2. Decide between a document and a template (see "Choose a document or a template").
 3. Plan the pages. Give each page one job and one hero element. Choose flow or facsimile for each page (see "Choose a layout").
 4. Write the whole HTML in one pass. Embed every image as a data URI.
-5. Call `PandaDoc:html_design_validate` with the complete HTML in `html`.
+5. Call `PandaDoc:html_design_validate` with the complete HTML in `html`. When the tool accepts `source`, pass the value from "Choose the source".
 6. Read the result. When `success` is false, fix every item in `errors` and call the tool again with the whole HTML. When `success` is true, the result has a `check_id`, a `pages` count, and `warnings`.
 7. Fix each warning that changes the look, then check again. Each check returns its own `check_id`. Stop after three rounds and report the warnings that remain.
-8. When the user wants a document or a template, call `PandaDoc:documents_create_from_html_design` with `check_id` and `document_name`, or `PandaDoc:templates_create_from_html_design` with `check_id` and `template_name`. Use the `check_id` of the last check. When the user asks only to check a design, stop after step 7.
-9. Report the link from `document.url` or `template.url`. Name every warning that remains. Say that the fields have no recipients yet.
+8. When the user wants a document or a template, call `PandaDoc:documents_create_from_html_design` with `check_id` and `document_name`, or `PandaDoc:templates_create_from_html_design` with `check_id` and `template_name`. Use the `check_id` of the last check. Pass the same `source` when the create tool accepts it. When the user asks only to check a design, stop after step 7.
+9. Report the link from `document.url` or `template.url`. Name every warning that remains. For a template, name its roles: the `data-ir-role` values on its fields, or "Client" when no field has one. The create result does not list them. Recipients join each role when someone makes a document from the template. For a document, say that its fields have no recipients yet.
 
 A `check_id` creates at most one template and one document, and works for 24 hours after its check. A `check_id` that created a template can also create a document. A repeated call to the same create tool with the same `check_id` returns the same item. A corrected design needs another check, and its create call makes a separate item. Create it only after the user confirms. No tool in this skill deletes the earlier item.
 
@@ -68,16 +76,26 @@ The user's file is the source. Change its markup and CSS only as far as the chec
 - Keep the fonts of the file where the theme has them. Replace another font with the theme font closest to it, such as Georgia for a serif and Arial for a sans-serif.
 - Keep the order of the sections and the number of columns where the page is wide enough.
 - Do not add what the file does not have, such as a header band, a footer band, or a title.
-- Turn a blank line, an input, or a checkbox into a field. Keep the value that the file shows as the placeholder of the field.
+- Turn a blank line, an input, or a checkbox into a field. Keep the value that the file shows as the placeholder of the field. In a template, give each field the role of the party that the file says fills it in.
 - Remove a part only when the check reports it as an error that you cannot fix in another way. Name each removed part in the report.
+
+## Choose the source
+
+Set `source` based on where the document's content came from.
+
+- Use `existing_document` when you rebuild a PandaDoc document or template.
+- Use `pasted_html` when you rebuild an existing HTML design the user pasted.
+- Use `attached_html` when you rebuild an HTML file the user attached.
+- Use `attached_file` when you rebuild content from an attached file that is not HTML.
+- Use `from_scratch` when you write the content from the request and brand notes. A logo or an image alone does not count as a source file.
 
 ## Choose a document or a template
 
 - Create a document for one deal, with the client's name and figures written in the text.
-- Create a template for a design that people reuse. Put a field on every value that changes per deal (see "Editable text and fields").
+- Create a template for a design that people reuse. Put a field on every value that changes per deal, and mark the role that fills it in (see "Editable text and fields").
 - When the request does not say which, ask one question. Do not guess.
 
-For a template, `PandaDoc:templates_update` assigns recipient roles and `PandaDoc:content_edit` changes text after creation.
+For a template, the roles come from the design. `PandaDoc:templates_update` adds or renames roles and `PandaDoc:content_edit` changes text after creation.
 
 ## Choose a layout
 
@@ -188,31 +206,50 @@ An element with `data-ir-field` becomes a field. The value is `signature`, `date
 - Put an inline field inside a sentence, on one line.
 - Put a signature, initials, or a block field on its own line.
 - Give a checkbox no text. Write its label beside it.
-- PandaDoc compares field names after it removes accents and replaces unsupported characters with spaces. For example, `Client: name` and `Client name` name the same field. Give independent fields distinct names after normalization. To share one value, use the same name, type, and size.
+- PandaDoc compares field names after it removes accents and replaces unsupported characters with spaces. For example, `Client: name` and `Client name` name the same field. Give independent fields distinct names after normalization. To share one value, use the same name, type, and size. A signature or initials never shares a value: each repeat of its name is a field of its own, named `name (2)`, with its own role. Its repeats still need the same type and size.
 - Write an `input`, `select`, or `textarea` as a field with `data-ir-field`. Without it, the control cannot be filled in.
 - Write a button that opens a page as `<a href="https://...">` styled as a button.
+
+`data-ir-role` names the role that fills a field in. In a template, each value becomes a role with its fields assigned. A document ignores it.
+
+- In a template, mark every field with the role of the party that fills it in. Name each role in English after the party as the document names it, such as "Employee", "Landlord", or "Vendor". In a sale or service to a customer, use "Client" for the customer and "Sender" for the company's own signer. Use "Sender" only there. Otherwise name your own side as the document does, such as "Employer" or "Landlord", not after a job title or a company name.
+- Spell each role the same way on every field. Give fields that share a name one role. A signature or initials is the exception: each repeat is a field of its own and can have its own role. Give each party's signature and date their own names.
+- Put `data-ir-role` only on an element with `data-ir-field`. Elsewhere it is ignored, with a warning.
+- A field without `data-ir-role` is unassigned. A template whose design has no `data-ir-role` gets the one role "Client", with every field unassigned.
 
 Inline fields in a sentence:
 
 ```html
-<p style="margin:0 0 12px;font-size:14px;line-height:1.5;">This agreement starts on <span data-ir-field="date" data-ir-name="start-date">Start date</span>.</p>
-<p style="margin:0 0 12px;font-size:14px;line-height:1.5;">The client is <span data-ir-field="text" data-ir-name="client-company">Client company</span>.</p>
+<p style="margin:0 0 12px;font-size:14px;line-height:1.5;">This agreement starts on <span data-ir-field="date" data-ir-name="start-date" data-ir-role="Sender">Start date</span>.</p>
+<p style="margin:0 0 12px;font-size:14px;line-height:1.5;">The client is <span data-ir-field="text" data-ir-name="client-company" data-ir-role="Client">Client company</span>.</p>
 ```
 
-A signature on its own line:
+A signature block for two parties, each signature on its own line:
 
 ```html
-<p style="margin:24px 0 4px;font-size:12px;color:#667085;">Client signature</p>
-<div data-ir-field="signature" data-ir-name="client-signature" style="border-bottom:1px solid #101828;padding:4px 0;">Sign here</div>
+<div style="display:flex;gap:24px;">
+  <div style="flex:1;">
+    <p style="margin:0 0 4px;font-size:12px;color:#667085;">Provider signature</p>
+    <div data-ir-field="signature" data-ir-name="provider-signature" data-ir-role="Sender" style="border-bottom:1px solid #101828;padding:4px 0;">Sign here</div>
+    <p style="margin:16px 0 4px;font-size:12px;color:#667085;">Date</p>
+    <div data-ir-field="date" data-ir-name="provider-date" data-ir-role="Sender" style="border-bottom:1px solid #101828;padding:4px 0;">Date</div>
+  </div>
+  <div style="flex:1;">
+    <p style="margin:0 0 4px;font-size:12px;color:#667085;">Client signature</p>
+    <div data-ir-field="signature" data-ir-name="client-signature" data-ir-role="Client" style="border-bottom:1px solid #101828;padding:4px 0;">Sign here</div>
+    <p style="margin:16px 0 4px;font-size:12px;color:#667085;">Date</p>
+    <div data-ir-field="date" data-ir-name="client-date" data-ir-role="Client" style="border-bottom:1px solid #101828;padding:4px 0;">Date</div>
+  </div>
+</div>
 ```
 
 A checkbox with its label beside it:
 
 ```html
-<p style="margin:0 0 12px;font-size:14px;"><span data-ir-field="checkbox" data-ir-name="include-support"></span> Include premium support</p>
+<p style="margin:0 0 12px;font-size:14px;"><span data-ir-field="checkbox" data-ir-name="include-support" data-ir-role="Client"></span> Include premium support</p>
 ```
 
-Write a value that a CRM fills as a PandaDoc token, such as `[Client.Company]`, `[Sender.FirstName]`, or `[Document.CreatedDate]`. Write a value that changes per deal, or that a recipient fills in, as a field. Write a bracketed placeholder, such as `[Client name]`, only as sample text in a document that the sender replaces before sending. Do not invent values in any of these cases.
+Write a value that a CRM fills as a PandaDoc token, such as `[Client.Company]`, `[Sender.FirstName]`, or `[Document.CreatedDate]`. A token named after a role, such as `[Client.Company]` or `[Tenant.FirstName]`, is filled from the recipient in that role. `Sender` is a role like any other. Use a role's tokens only when the design has fields with that role, spelled the same way, or the check warns that no recipient fills them in. A design without `data-ir-role` has the one role "Client". PandaDoc fills only `[Document.*]` tokens itself. Write a value that changes per deal, or that a recipient fills in, as a field. Write a bracketed placeholder, such as `[Client name]`, only as sample text in a document that the sender replaces before sending. Do not invent values in any of these cases.
 
 Do not put a token inside text with `text-transform: uppercase`. PandaDoc reads the uppercased token, such as `[CLIENT.COMPANY]`, as a second variable. Type the capitals in the text instead, or wrap the token in a `<span style="text-transform:none">`.
 
@@ -377,7 +414,7 @@ Copy:
 
 ## Fix errors from the check
 
-`PandaDoc:html_design_validate` returns `success: false` with `design_errors` for a design that cannot convert. A result lists at most 10 errors. An HTML size or element-count error hides other errors. A layout error hides field-name conflicts and can leave warnings incomplete. Fix every reported error and check the whole HTML again. Later checks can reveal other problems. Do not create from a failed check.
+`PandaDoc:html_design_validate` returns `success: false` with `design_errors` for a design that cannot convert. A result lists at most 10 errors. An HTML size or element-count error hides other errors. A layout error hides field-name and role errors and can leave warnings incomplete. Any error hides the warning about a role's token. Fix every reported error and check the whole HTML again. Later checks can reveal other problems. Do not create from a failed check.
 
 | Error says | Fix |
 | --- | --- |
@@ -386,6 +423,11 @@ Copy:
 | Unsupported `@page` size | Choose Letter, Legal, or A4, in portrait or landscape. Match the page dimensions to that sheet. |
 | The design has N pages but lays out as M | Make each `.page` visible and keep it outside other pages. Remove page breaks between blocks inside a page. Fit each facsimile page and its content on one sheet. |
 | `data-ir-name` is used for different fields | Use names that stay distinct after normalization, or give placements of the same field the same type and size. |
+| `data-ir-name` has different `data-ir-role` values | Give fields that share a name one role. When each party fills in their own, give each field its own name. A repeated signature or initials name never causes this error. |
+| `data-ir-role` on a field is empty | Write the role's name, or remove `data-ir-role` to leave the field unassigned. |
+| `data-ir-role` is longer than 255 characters | Use a shorter role name. |
+| Two `data-ir-role` values differ only in case | Spell each role the same way on every field. |
+| More than 50 roles, or more than 1,000 fields with a role | Tell the user, and agree on the fix before you create: which parties share a role, or which fields stay without `data-ir-role`, unassigned. |
 | An image is linked | Embed the image as a `data:image/...;base64,...` URI. |
 | The HTML has too many elements | Use flatter markup, with fewer wrappers and no repeated empty elements. The limit is 20,000. |
 | The layout took too long, needs too much memory, or crashed | Make the design smaller. Use fewer pages, shorter tables, and lighter images. |
@@ -424,6 +466,8 @@ A warning means that the design converts and the look changes. The warning names
 | A script, a stylesheet, or a tag was removed | Delete it. Put CSS in a `<style>` element or in a `style` attribute. |
 | A form control or a button cannot be used | Mark a control with `data-ir-field`. Write a button as a link. |
 | The checkbox text is left out | Write the checkbox label beside the box. |
+| `data-ir-role` on an element without `data-ir-field` is ignored | Move `data-ir-role` onto the field element, or delete it. |
+| A token such as `[Sender.Company]` is filled from a role that the design does not have | Add `data-ir-role="Sender"` to the fields of the person that the token describes. Or rename the token after a role that the design has. |
 | A page does not match the sheet | Set `@page` to the intended sheet and match its width. For facsimile, match its height too. |
 | A page is longer than one sheet and its background is not flat | Use one flat background color, or split the content into single-sheet pages. |
 | A header or footer is taller than 150 px | Shorten it, or mark it `data-ir="header"` or `data-ir="footer"` to repeat it anyway. |
@@ -450,7 +494,7 @@ Never say that an item was created unless the call returned `success: true`.
 ## Usage examples
 
 - "Design a proposal for Northwind in our brand and create it as a document." Use flow for the proposal body. Use facsimile for a cover that needs a fixed layout. Check, fix, then call `PandaDoc:documents_create_from_html_design`.
-- "Make a services agreement template with signature and date fields." Write flow pages with fields. Check, fix, then call `PandaDoc:templates_create_from_html_design`.
+- "Make a services agreement template with signature and date fields." Write flow pages with fields. It is a service to a customer, so mark the provider's fields `data-ir-role="Sender"` and the client's `data-ir-role="Client"`. Check, fix, then call `PandaDoc:templates_create_from_html_design`. Report the link and the two roles.
 - "This HTML failed the check with two errors." Fix every error in one revision. Check again before you create anything.
 
 ## Troubleshooting
@@ -469,7 +513,7 @@ The first family is not in the workspace theme. Put Arial, Helvetica, Georgia, T
 
 ### Two fields conflict
 
-Give independent fields names that stay distinct after normalization. For repeated placements of one field, match the name, type, and size.
+Give independent fields names that stay distinct after normalization. For repeated placements of one field, match the name, type, size, and role. When two parties each fill in a field, such as a date beside each signature, give each field its own name and role.
 
 ### The user asks for a corrected version after creation
 
