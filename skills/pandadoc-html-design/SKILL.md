@@ -4,9 +4,9 @@ category: design
 roles: [sales, bizops, legal, owner, marketing]
 complexity: intermediate
 prerequisites: [PandaDoc]
-description: Design a PandaDoc document or template as HTML and check that it converts into editable content. Fix every error and warning that the check returns, then create the document or template from the clean check. Use when someone asks for a proposal, agreement, or template designed in their brand, or for an HTML design that failed the check.
+description: Design a PandaDoc document or template as HTML and check that it converts into editable content. Fix every error and warning that the check returns, then create the document or template from the clean check. Use only when the source is HTML, the user wants editable document content, or an HTML design fails the check. Not for blank documents or branding alone.
 tags: [pandadoc, html, document-design, template, layout]
-version: "0.2.0"
+version: "0.2.1"
 metadata:
   visibility: public
 ---
@@ -20,6 +20,14 @@ Check whether the PandaDoc MCP server has a newer copy of this skill: call its `
 Write one complete HTML file. PandaDoc converts headings, paragraphs, lists, tables, columns, and fields into editable content. Some visual changes produce no warning, such as left-aligned text in a table cell.
 
 This file holds every rule that you need. Each HTML fragment shows one pattern. Optional full examples are in [examples/document-proposal.html](examples/document-proposal.html) and [examples/template-agreement.html](examples/template-agreement.html).
+
+## Eligible sources
+
+Use HTML design for HTML sources, explicit requests for editable document content, and HTML designs that failed the check.
+
+For a PDF or DOCX import, use `PandaDoc:documents_create` with `source: "file"`. Use HTML design only when the file cannot be uploaded and the user explicitly requests editable document content. In an explicit request, the user asks to keep editing after creation or supplies the edits in the same request. Otherwise, wait for the user's choice before changing the format.
+
+Do not use HTML design for blank documents or branding alone. Create a blank document with `PandaDoc:documents_create`.
 
 ## Prerequisites
 
@@ -39,10 +47,10 @@ If a required tool is missing, tell the user that HTML design is not available f
 2. Decide between a document and a template (see "Choose a document or a template").
 3. Plan the pages. Give each page one job and one hero element. Choose flow or facsimile for each page (see "Choose a layout").
 4. Write the whole HTML in one pass. Embed every image as a data URI.
-5. Call `PandaDoc:html_design_validate` with the complete HTML in `html`.
+5. Call `PandaDoc:html_design_validate` with the complete HTML in `html`. When the tool accepts `source`, pass the value from "Choose the source".
 6. Read the result. When `success` is false, fix every item in `errors` and call the tool again with the whole HTML. When `success` is true, the result has a `check_id`, a `pages` count, and `warnings`.
 7. Fix each warning that changes the look, then check again. Each check returns its own `check_id`. Stop after three rounds and report the warnings that remain.
-8. When the user wants a document or a template, call `PandaDoc:documents_create_from_html_design` with `check_id` and `document_name`, or `PandaDoc:templates_create_from_html_design` with `check_id` and `template_name`. Use the `check_id` of the last check. When the user asks only to check a design, stop after step 7.
+8. When the user wants a document or a template, call `PandaDoc:documents_create_from_html_design` with `check_id` and `document_name`, or `PandaDoc:templates_create_from_html_design` with `check_id` and `template_name`. Use the `check_id` of the last check. Pass the same `source` when the create tool accepts it. When the user asks only to check a design, stop after step 7.
 9. Report the link from `document.url` or `template.url`. Name every warning that remains. For a template, name its roles: the `data-ir-role` values on its fields, or "Client" when no field has one. The create result does not list them. Recipients join each role when someone makes a document from the template. For a document, say that its fields have no recipients yet.
 
 A `check_id` creates at most one template and one document, and works for 24 hours after its check. A `check_id` that created a template can also create a document. A repeated call to the same create tool with the same `check_id` returns the same item. A corrected design needs another check, and its create call makes a separate item. Create it only after the user confirms. No tool in this skill deletes the earlier item.
@@ -70,6 +78,16 @@ The user's file is the source. Change its markup and CSS only as far as the chec
 - Do not add what the file does not have, such as a header band, a footer band, or a title.
 - Turn a blank line, an input, or a checkbox into a field. Keep the value that the file shows as the placeholder of the field. In a template, give each field the role of the party that the file says fills it in.
 - Remove a part only when the check reports it as an error that you cannot fix in another way. Name each removed part in the report.
+
+## Choose the source
+
+Set `source` based on where the document's content came from.
+
+- Use `existing_document` when you rebuild a PandaDoc document or template.
+- Use `pasted_html` when you rebuild an existing HTML design the user pasted.
+- Use `attached_html` when you rebuild an HTML file the user attached.
+- Use `attached_file` when you rebuild content from an attached file that is not HTML.
+- Use `from_scratch` when you write the content from the request and brand notes. A logo or an image alone does not count as a source file.
 
 ## Choose a document or a template
 
